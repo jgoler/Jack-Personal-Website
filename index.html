@@ -20,14 +20,13 @@
        with the active theme by the script below. -->
   <meta name="theme-color" content="#fdfdfc">
 
-  <!-- Runs before the body paints, so a dark-theme visitor never sees a white
-       flash. Falls back to the OS preference when nothing has been chosen. -->
+  <!-- Runs before the body paints, so a visitor who chose the dark theme never
+       sees a white flash. The site is light unless they have chosen dark. -->
   <script>
     (function () {
       var stored = null;
       try { stored = localStorage.getItem('theme'); } catch (e) {}
-      var dark = stored ? stored === 'dark'
-                        : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var dark = stored === 'dark';
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', dark ? '#101215' : '#fdfdfc');
@@ -295,7 +294,6 @@
     var root = document.documentElement;
     var button = document.getElementById('theme-toggle');
     var meta = document.querySelector('meta[name="theme-color"]');
-    var os = window.matchMedia('(prefers-color-scheme: dark)');
 
     function apply(theme) {
       root.setAttribute('data-theme', theme);
@@ -310,13 +308,6 @@
       var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       apply(next);
       try { localStorage.setItem('theme', next); } catch (e) {}
-    });
-
-    // Track the system setting, but only for visitors who haven't picked a side.
-    os.addEventListener('change', function (e) {
-      var stored = null;
-      try { stored = localStorage.getItem('theme'); } catch (err) {}
-      if (!stored) apply(e.matches ? 'dark' : 'light');
     });
   })();
 

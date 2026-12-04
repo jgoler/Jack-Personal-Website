@@ -127,7 +127,7 @@ export async function createStage(host, options) {
   // ---------- theme ----------
   function isDark() {
     const set = document.documentElement.getAttribute('data-theme');
-    return set ? set === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return set === 'dark';
   }
   // Calls fn(dark) now and again whenever the theme toggle flips.
   function onTheme(fn) {
