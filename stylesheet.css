@@ -14,8 +14,9 @@
   --accent:    #0f5c93;
   --accent-2:  #b45309;
 
-  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --sans:  'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+  /* One family for everything; headings differ by weight and tighter tracking. */
+  --display: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+  --sans:    'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
   --mono:  'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --measure: 820px;
@@ -162,12 +163,14 @@ a:focus-visible {
   /* Centred, not top-aligned: the bio column is much taller than the photo, so
      `start` pinned the photo to the top and left a dead corner under it. */
   align-items: center;
+  position: relative; /* anchors the greeter robot */
 }
 
 /* Photo is first in the DOM (so it leads on mobile) but belongs in the narrow
    right-hand column on desktop — without this it takes the 1fr column and
-   squeezes the bio into 190px. The mobile block reorders it back to the top. */
-.intro__photo { order: 2; }
+   squeezes the bio into 190px. The mobile block reorders it back to the top.
+   Pinned to the top of its column: the corner under it belongs to the robot. */
+.intro__photo { order: 2; align-self: start; }
 
 .intro__photo img {
   width: 100%;
@@ -179,11 +182,11 @@ a:focus-visible {
 }
 
 .name {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-weight: 600;
   font-size: clamp(2.1rem, 6vw, 2.9rem);
   line-height: 1.1;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.035em;
   margin: 0 0 .85rem;
 }
 
@@ -207,19 +210,83 @@ a:focus-visible {
   letter-spacing: .01em;
 }
 
+/* ---------------- Greeter robot ---------------- */
+
+/* A 3D humanoid standing on the rule that separates the header from Research,
+   in the corner under the photo. `bottom` is the header-to-rule gap, so its
+   feet land on the line. The box is wider than the robot: the extra width to
+   the left is the floor it moonwalks across. robot.js adds the canvas. */
+.bot {
+  position: absolute;
+  right: 0;
+  bottom: calc(-1 * var(--gap));
+  width: 330px;
+  height: 216px;
+  opacity: 0;
+  transition: opacity .6s ease;
+  /* The box overlaps empty page; only the robot's own spot takes the pointer. */
+  pointer-events: none;
+}
+.bot.is-ready { opacity: 1; }
+.bot canvas { display: block; width: 100%; height: 100%; }
+.bot__hit {
+  position: absolute;
+  right: 40px;
+  bottom: 0;
+  width: 140px;
+  height: 100%;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The smaller robots. Each lives in a little canvas that its script slides
+   around; none of them takes clicks or blocks the text beneath. */
+.critter {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .6s ease;
+  will-change: transform;
+}
+.critter.is-ready { opacity: 1; }
+.critter canvas { display: block; width: 100%; height: 100%; }
+
+/* Dog: feet on the section's top rule, starting at its left end. The section
+   gets extra room above so the dog doesn't walk over the paragraph before it. */
+.section.section--dog { margin-top: calc(var(--gap) + 2.5rem); }
+.critter--dog {
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 1px;
+  width: 190px;
+  height: 84px;
+}
+
+/* Arm: base on the footer rule at its right end, in the empty half of the
+   last video row. */
+.critter--arm {
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 1px;
+  width: 330px;
+  height: 200px;
+}
+
 /* ---------------- Sections ---------------- */
 
 .section {
+  position: relative; /* anchors the robots that live on a section */
   margin-top: var(--gap);
   padding-top: var(--gap);
   border-top: 1px solid var(--rule);
 }
 
 .section h2 {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-weight: 600;
   font-size: 1.5rem;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
   margin: 0 0 1.1rem;
 }
 
@@ -232,8 +299,8 @@ a:focus-visible {
 
 .pub {
   display: grid;
-  grid-template-columns: 236px 1fr;
-  gap: 1.6rem;
+  grid-template-columns: 300px 1fr;
+  gap: 1.75rem;
   align-items: start;
 }
 
@@ -246,32 +313,42 @@ a:focus-visible {
 .pub__media {
   display: block;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--chip-bg);
   line-height: 0;
+  /* Every teaser gets the same 16:9 frame, whatever the source file's shape. */
+  aspect-ratio: 16 / 9;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
 }
-.pub__media:hover { border-color: var(--accent); }
+a.pub__media:hover {
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / .35);
+  transform: translateY(-1px);
+}
 
 .pub__media video,
 .pub__media img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
   display: block;
 }
 
 .pub__title {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 1.12rem;
   font-weight: 600;
+  letter-spacing: -0.012em;
   line-height: 1.35;
   margin: 0 0 .35rem;
 }
 .pub__title a { color: var(--ink); }
 .pub__title a:hover { color: var(--accent-2); }
 
-.pub__authors { margin: 0 0 .45rem; }
-.pub__authors strong { font-weight: 600; }
+/* Co-authors step back a little so the eye lands on the title, then on Jack. */
+.pub__authors { margin: 0 0 .55rem; font-size: .93rem; color: var(--muted); }
+.pub__authors strong { font-weight: 600; color: var(--ink); }
 
 .pub__venue {
   margin: 0 0 .6rem;
@@ -292,6 +369,11 @@ a:focus-visible {
   border-radius: 3px;
   white-space: nowrap;
 }
+/* Peer-reviewed venues get the accent; preprints keep the neutral chip. */
+.chip--venue {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
 
 .pub__note { color: var(--muted); font-size: .85rem; }
 
@@ -306,8 +388,31 @@ a:focus-visible {
 
 .pub__abstract {
   color: var(--muted);
-  font-size: .93rem;
+  font-size: .9rem;
+  line-height: 1.6;
   margin: 0;
+}
+
+/* Links become small outlined buttons on desktop. Phones keep the plain text
+   links below, which already carry the 44px touch-target padding. */
+@media (min-width: 641px) {
+  .pub__links { gap: .4rem; margin-bottom: .8rem; }
+  .pub__links a {
+    padding: .12rem .6rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    text-decoration: none;
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .pub__links a:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub__media { transition: none; }
+  a.pub__media:hover { transform: none; }
 }
 
 /* ---------------- Video embeds ---------------- */
@@ -351,6 +456,7 @@ a:focus-visible {
 /* ---------------- Footer ---------------- */
 
 .foot {
+  position: relative; /* anchors the robot arm */
   margin-top: var(--gap);
   padding-top: 1.5rem;
   border-top: 1px solid var(--rule);
@@ -376,6 +482,22 @@ a:focus-visible {
      are hard to track back to the start of the next line. */
   .intro__text p { text-align: left; }
   .links { justify-content: center; margin-top: .9rem; }
+
+  /* The robot gets its own row under the links, still standing on the rule. */
+  .bot {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    height: 186px;
+    margin: 0 0 calc(-1 * var(--gap));
+  }
+  .bot__hit { right: calc(50% - 70px); }
+
+  /* One column on phones, so there's no empty half-row for the arm: give it
+     its own strip above the footer rule instead. */
+  .foot { margin-top: calc(var(--gap) + 150px); }
+  .critter--arm { width: 264px; height: 160px; }
 
   .pub { grid-template-columns: 1fr; gap: 1rem; }
   /* Flush with the text column on phones, still restrained on large handsets. */

@@ -37,7 +37,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="stylesheet.css">
 </head>
 
@@ -77,13 +77,12 @@
     <div class="intro__text">
       <h1 class="name">Jack Goler</h1>
 
-      <!-- TODO(Jack): this blurb still says "aquatic robots" only. Widen it if your
-           day-to-day is now cross-embodiment manipulation rather than underwater work. -->
       <p>
         I'm an undergraduate researcher at
         <a href="https://real.stanford.edu/">Stanford University's Robotic and Embodied AI Lab (REALab)</a>,
         advised by <a href="https://shurans.github.io/">Shuran Song</a>. I work on robot learning for
-        manipulation &mdash; most recently on underwater manipulation that avoids underwater teleoperation.
+        manipulation &mdash; most recently on using data collected on one end-effector to deploy a policy
+        on another.
       </p>
       <p>
         At Stanford I study mathematics and EE/CS. Before REALab I was at
@@ -104,6 +103,12 @@
         <!-- <a href="https://www.linkedin.com/in/YOUR_HANDLE">LinkedIn</a> -->
       </nav>
     </div>
+
+    <!-- Greeter robot: a 3D Unitree G1 that stands up and waves when you land.
+         Purely decorative. robot.js draws it into this box once the page has
+         loaded. It waves, then moonwalks across the gap beside it and back;
+         hover to make it wave again, click for the full routine. -->
+    <div class="bot" id="bot" aria-hidden="true"><div class="bot__hit"></div></div>
   </header>
 
   <main id="main">
@@ -120,8 +125,47 @@
     </section>
 
     <!-- ================= PUBLICATIONS ================= -->
-    <section class="section">
+    <section class="section section--dog">
+      <!-- Robot dog patrolling the divider above this section (dog.js). Decorative. -->
+      <div class="critter critter--dog" id="dog" aria-hidden="true"></div>
       <h2>Publications</h2>
+
+      <article class="pub">
+        <a class="pub__media" href="https://umi2umi.github.io/" aria-label="Hide, Erase, or Replace? project page">
+          <!-- 3x-speed, 640px cut of the project page's hero video (hero.mp4). -->
+          <video src="images/hide_erase_replace_teaser.mp4"
+                 poster="images/hide_erase_replace_teaser.jpg"
+                 width="640" height="360"
+                 autoplay loop muted playsinline preload="metadata"
+                 aria-label="Robot rollouts from the cross-gripper transfer study"></video>
+        </a>
+
+        <div class="pub__body">
+          <h3 class="pub__title">
+            <a href="https://umi2umi.github.io/">Hide, Erase, or Replace? An Empirical Study of Cross-Gripper Policy Transfer</a>
+          </h3>
+          <p class="pub__authors">
+            <strong>Jack Goler</strong>,
+            <a href="https://austinapatel.github.io/">Austin Patel</a>,
+            <a href="https://chuerpan.com/">Chuer Pan</a>,
+            <a href="https://shurans.github.io/">Shuran Song</a>
+          </p>
+          <!-- TODO(Jack): swap the chip for the venue once there is one, and add
+               arXiv / Code links when they go live on the project page. -->
+          <p class="pub__venue"><span class="chip">Preprint 2026</span></p>
+          <p class="pub__links">
+            <a href="https://umi2umi.github.io/">Project page</a>
+            <a href="https://umi2umi.github.io/paper.pdf">Paper</a>
+            <a href="https://umi2umi.github.io/#video">Video</a>
+            <a href="https://huggingface.co/datasets/jgoler/hide-erase-replace">Data</a>
+            <a href="https://huggingface.co/jgoler/hide-erase-replace-checkpoints">Checkpoints</a>
+          </p>
+          <p class="pub__abstract">
+            We test three ways to carry a wrist-camera policy over to a new gripper &mdash; hiding, erasing,
+            or replacing the fingers in the image &mdash; and find that none beats leaving the data unmodified.
+          </p>
+        </div>
+      </article>
 
       <article class="pub">
         <a class="pub__media" href="https://umi-under-water.github.io/" aria-label="UMI-Underwater project page">
@@ -142,7 +186,7 @@
             <a href="https://shurans.github.io/">Shuran Song</a>,
             <a href="https://profiles.stanford.edu/mark-cutkosky">Mark Cutkosky</a>
           </p>
-          <p class="pub__venue"><span class="chip">RSS 2026</span> <span class="pub__note">*equal contribution</span></p>
+          <p class="pub__venue"><span class="chip chip--venue">RSS 2026</span> <span class="pub__note">*equal contribution</span></p>
           <p class="pub__links">
             <a href="https://umi-under-water.github.io/">Project page</a>
             <a href="https://umi-under-water.github.io/static/pdfs/UMI_Underwater.pdf">Paper</a>
@@ -151,11 +195,8 @@
             <a href="https://github.com/umi-under-water/UMI_underwater">Code</a>
           </p>
           <p class="pub__abstract">
-            Underwater manipulation is bottlenecked by the cost of teleoperated data collection and by how
-            badly RGB policies degrade in water. We pair an autonomous, self-supervised underwater data
-            collector with a depth-based affordance representation trained on on-land handheld
-            demonstrations, which transfers underwater zero-shot. Deployed in the pool and in the ocean at
-            Stanford's Hopkins Marine Station.
+            We learn underwater manipulation from on-land handheld demonstrations and self-supervised
+            underwater data, with no underwater teleoperation.
           </p>
         </div>
       </article>
@@ -177,7 +218,7 @@
             <a href="#">Paper</a>
             <a href="#">Code</a>
           </p>
-          <p class="pub__abstract">One or two sentences on the contribution.</p>
+          <p class="pub__abstract">One sentence on the contribution.</p>
         </div>
       </article>
       ============================================================ -->
@@ -187,8 +228,7 @@
     <section class="section">
       <h2>Explainers</h2>
       <p class="section__lede">
-        Short videos where I rebuild an idea from scratch &mdash; the surest way I know
-        to find the gaps in what I think I understand.
+        Short videos where I rebuild an idea from scratch.
       </p>
 
       <!-- Newest first. The grid fills left-to-right and reflows to one column
@@ -242,7 +282,9 @@
   </main>
 
   <footer class="foot">
-    <p>Last updated August 2026</p>
+    <!-- Robot arm working on the footer rule (arm.js). Decorative. -->
+    <div class="critter critter--arm" id="arm" aria-hidden="true"></div>
+    <p>Last updated December 2026</p>
   </footer>
 </div>
 
@@ -287,5 +329,18 @@
     });
   }
 </script>
+
+<!-- The 3D robots: the greeter humanoid, the dog and the arm. Each script
+     draws one of them; stage.js is their shared setup. three.js comes from a
+     CDN, pinned to one version. -->
+<script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+</script>
+<script type="module" src="robot.js"></script>
+<script type="module" src="dog.js"></script>
+<script type="module" src="arm.js"></script>
 </body>
 </html>
